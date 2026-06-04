@@ -1,0 +1,6 @@
+{
+  "name": "Dr. Ashwin Singh Chouhan Portfolio",
+  "description": "Scientific and academic portfolio of Dr. Ashwin Singh Chouhan, Assistant Professor of Pharmacology, showcasing research, articles, publications, notes, and academic updates.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
