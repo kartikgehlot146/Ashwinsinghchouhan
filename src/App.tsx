@@ -19,39 +19,6 @@ import { getSupabaseValue, setSupabaseValue, checkSupabaseConnection } from './s
 import { biographicalData, researchesData, articlesData, publicationsData, notesData } from './data';
 import { ResearchItem, ArticleItem, PublicationItem, NoteItem } from './types';
 
-function ensureGithubLink(settings: any) {
-  if (!settings) return settings;
-  const copy = { ...settings };
-  if (!copy.socialLinks) {
-    copy.socialLinks = [
-      { id: "linkedin", icon: "Linkedin", label: "LinkedIn Profile", link: "https://www.linkedin.com/in/dr-ashwin-singh-chouhan-81a17926/", checked: true },
-      { id: "youtube", icon: "Youtube", label: "YouTube Channel", link: "https://www.youtube.com/@DrAshwinSinghChouhan", checked: true },
-      { id: "slideshare", icon: "Presentation", label: "SlideShare Presentations", link: "https://www.slideshare.net/search?q=Ashwin+Singh+Chouhan", checked: true }
-    ];
-  } else {
-    copy.socialLinks = [...copy.socialLinks];
-  }
-  const hasGithub = copy.socialLinks.some((item: any) => item.icon?.toLowerCase() === 'github' || item.id === 'github');
-  if (!hasGithub) {
-    copy.socialLinks.push({
-      id: "github",
-      icon: "Github",
-      label: "GitHub Profile",
-      link: "https://github.com/kartikgehlot146",
-      checked: true
-    });
-  } else {
-    // Ensure the link matches user's specific account
-    copy.socialLinks = copy.socialLinks.map((item: any) => {
-      if (item.icon?.toLowerCase() === 'github' || item.id === 'github') {
-        return { ...item, link: "https://github.com/kartikgehlot146" };
-      }
-      return item;
-    });
-  }
-  return copy;
-}
-
 export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(() => {
     return window.location.pathname;
@@ -169,20 +136,10 @@ export default function App() {
           }
 
           if (dbFooter) {
-            const migratedFooter = ensureGithubLink(dbFooter);
-            setFooterSettings(migratedFooter);
-            localStorage.setItem('jnvu_footer_settings', JSON.stringify(migratedFooter));
-            
-            // Sync backward to Supabase if it didn't have GitHub
-            const hasGithub = dbFooter.socialLinks && dbFooter.socialLinks.some((item: any) => item.icon?.toLowerCase() === 'github' || item.id === 'github');
-            if (!hasGithub) {
-              await setSupabaseValue('footer_settings', migratedFooter);
-            }
+            setFooterSettings(dbFooter);
+            localStorage.setItem('jnvu_footer_settings', JSON.stringify(dbFooter));
           } else {
-            const migratedLocal = ensureGithubLink(footerSettings);
-            setFooterSettings(migratedLocal);
-            localStorage.setItem('jnvu_footer_settings', JSON.stringify(migratedLocal));
-            await setSupabaseValue('footer_settings', migratedLocal);
+            await setSupabaseValue('footer_settings', footerSettings);
           }
 
           if (dbResIdx) {
@@ -266,12 +223,18 @@ export default function App() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        const migrated = ensureGithubLink(parsed);
-        // Remove backupEmail if present to keep cleanliness
-        if ('backupEmail' in migrated) {
-          delete migrated.backupEmail;
+        if (!parsed.socialLinks) {
+          parsed.socialLinks = [
+            { id: "linkedin", icon: "Linkedin", label: "LinkedIn Profile", link: parsed.linkedIn || "https://www.linkedin.com/in/dr-ashwin-singh-chouhan-81a17926/", checked: true },
+            { id: "youtube", icon: "Youtube", label: "YouTube Channel", link: parsed.youtubeLink || "https://www.youtube.com/@DrAshwinSinghChouhan", checked: true },
+            { id: "slideshare", icon: "Presentation", label: "SlideShare Presentations", link: parsed.slideShareLink || "https://www.slideshare.net/search?q=Ashwin+Singh+Chouhan", checked: true }
+          ];
         }
-        return migrated;
+        // Remove backupEmail if present to keep cleanliness
+        if ('backupEmail' in parsed) {
+          delete parsed.backupEmail;
+        }
+        return parsed;
       } catch (e) {
         // Fallback below on parse error
       }
@@ -282,8 +245,7 @@ export default function App() {
       socialLinks: [
         { id: "linkedin", icon: "Linkedin", label: "LinkedIn Profile", link: "https://www.linkedin.com/in/dr-ashwin-singh-chouhan-81a17926/", checked: true },
         { id: "youtube", icon: "Youtube", label: "YouTube Channel", link: "https://www.youtube.com/@DrAshwinSinghChouhan", checked: true },
-        { id: "slideshare", icon: "Presentation", label: "SlideShare Presentations", link: "https://www.slideshare.net/search?q=Ashwin+Singh+Chouhan", checked: true },
-        { id: "github", icon: "Github", label: "GitHub Profile", link: "https://github.com/kartikgehlot146", checked: true }
+        { id: "slideshare", icon: "Presentation", label: "SlideShare Presentations", link: "https://www.slideshare.net/search?q=Ashwin+Singh+Chouhan", checked: true }
       ]
     };
   });

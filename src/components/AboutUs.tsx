@@ -4,7 +4,6 @@ import {
   MapPin, Clock, Calendar, CheckCircle2, ChevronRight, Check
 } from 'lucide-react';
 import { biographicalData } from '../data';
-import GithubShowcase from './GithubShowcase';
 
 interface AboutUsProps {
   biographical?: typeof biographicalData;
@@ -157,9 +156,6 @@ export default function AboutUs({ biographical = biographicalData }: AboutUsProp
           </div>
 
         </div>
-
-        {/* Beautiful dynamic portfolio integration section */}
-        <GithubShowcase />
 
       </div>
     </div>
